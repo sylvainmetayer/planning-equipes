@@ -15,6 +15,7 @@ import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 /**
  * The streams every rule reads the seats through, built <b>once</b> per
@@ -73,6 +74,7 @@ public final class SeatStreams {
     private QuadConstraintStream<Animateur, LocalDate, List<PosteAffectation>, ParametresLegaux> daysWithLegal;
     private QuadConstraintStream<Animateur, LocalDate, List<PosteAffectation>, FenetreRepas> daysWithMeals;
     private BiConstraintStream<Animateur, List<PosteAffectation>> perAnimateur;
+    private UniConstraintStream<Set<LocalDate>> eventDays;
     private TriConstraintStream<Stand, Creneau, List<PosteAffectation>> lines;
     private UniConstraintStream<QualiteConstraints.Journee> journees;
 
@@ -159,6 +161,24 @@ public final class SeatStreams {
             perAnimateur = timed().groupBy(PosteAffectation::getAnimateur, ConstraintCollectors.toList());
         }
         return perAnimateur;
+    }
+
+    /**
+     * One tuple: the dates of the event, the distinct dates every seat of the
+     * problem falls on, held or not — what a rule reading a person's days
+     * needs to tell a day off from a day with no timeslot. The seats of a
+     * problem are the only place the dates are in: a timeslot with no seat
+     * names none.
+     */
+    UniConstraintStream<Set<LocalDate>> eventDays() {
+        if (eventDays == null) {
+            eventDays = factory.forEachIncludingUnassigned(PosteAffectation.class)
+                    .filter(poste ->
+                            poste.getCreneau() != null && poste.getCreneau().getDate() != null)
+                    .groupBy(ConstraintCollectors.toSet(
+                            poste -> poste.getCreneau().getDate()));
+        }
+        return eventDays;
     }
 
     /**

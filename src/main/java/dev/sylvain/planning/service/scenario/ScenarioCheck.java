@@ -53,6 +53,7 @@ public final class ScenarioCheck {
             }
         }
         List<String> avertissements = new ArrayList<>(bound.warnings());
+        ScenarioDomainMapper.unknownRulesWarning(bound.scenario().contraintes()).ifPresent(avertissements::add);
         ScenarioTruncation.missingTail(bound.scenario()).ifPresent(avertissements::add);
         return new Report(erreurs, List.copyOf(avertissements));
     }

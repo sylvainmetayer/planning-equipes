@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import dev.sylvain.planning.domain.PlanningEvenement;
+import dev.sylvain.planning.solver.batch.RuleBatchFailure;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import io.quarkus.test.junit.QuarkusMock;
@@ -132,16 +133,117 @@ class SolverMetricsTest {
                 .isPositive();
     }
 
+    /**
+     * A rule of a batch that fails (ADR 0152), however wrapped on its way out: the
+     * job says the rule's sentence alone, and counts as a refusal, not a bug.
+     */
+    @Test
+    void aRunStoppedByARuleOfABatchSaysTheRulesSentenceAndIsNoBug() {
+        String sentence = "La règle « regleDeTest » du lot « lot-test » a échoué (IllegalArgumentException)";
+        QuarkusMock.installMockForType(
+                new FailingTasks(() -> {
+                    throw new IllegalStateException(
+                            "wrapped by the engine", new RuleBatchFailure(sentence, new IllegalArgumentException()));
+                }),
+                SolverJobTasks.class);
+        double before = failures();
+
+        JsonPath finished = pollUntilFinished(submitSample());
+
+        assertThat(finished.getString("status")).isEqualTo("FAILED");
+        assertThat(finished.getString("error")).isEqualTo(sentence);
+        awaitIdleSolver();
+        assertThat(failures()).isEqualTo(before);
+    }
+
+    /** The same failure on a worker is classed alike: the rule's sentence, a refusal, no failure counted. */
+    @Test
+    void aRuleOfABatchFailingOnTheWorkerIsClassedAsItIsHere() {
+        String sentence = "La règle « regleDeTest » du lot « lot-test » a échoué (IllegalArgumentException)";
+        QuarkusMock.installMockForType(
+                new FailingTasks(() -> {
+                    throw RemoteSolver.failure(
+                            new SolveWorker.Status(
+                                    SolveWorker.State.FAILED, List.of(), 0, sentence, SolveExchange.RULE_FAILED_CODE),
+                            "");
+                }),
+                SolverJobTasks.class);
+        double before = failures();
+
+        JsonPath finished = pollUntilFinished(submitSample());
+
+        assertThat(finished.getString("status")).isEqualTo("FAILED");
+        assertThat(finished.getString("error")).isEqualTo(sentence);
+        awaitIdleSolver();
+        assertThat(failures()).isEqualTo(before);
+    }
+
+    /**
+     * An {@code Error} out of the run — a stack overflow, a class a jar could
+     * not link — ends the job as failed and frees the solver for the next one,
+     * instead of leaving the job running and the queue held for ever.
+     */
+    @Test
+    void aRunThatDiesOnAnErrorEndsFailedAndFreesTheSolver() {
+        QuarkusMock.installMockForType(
+                new FailingTasks(() -> {
+                    throw new StackOverflowError();
+                }),
+                SolverJobTasks.class);
+
+        JsonPath finished = pollUntilFinished(submitSample());
+
+        assertThat(finished.getString("status")).isEqualTo("FAILED");
+        assertThat(finished.getString("error")).contains("StackOverflowError");
+        awaitIdleSolver();
+    }
+
+    private double failures() {
+        return registry.get(SolverMetrics.FAILURES)
+                .tag("type", "full")
+                .counter()
+                .count();
+    }
+
+    private String submitSample() {
+        String planning = given().header("X-Edition-Id", "E1")
+                .when()
+                .get("/api/planning/sample")
+                .then()
+                .statusCode(200)
+                .extract()
+                .asString();
+        return given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body(planning)
+                .when()
+                .post("/api/solve/async?seconds=1")
+                .then()
+                .statusCode(202)
+                .extract()
+                .path("id");
+    }
+
     /** A solve that throws what no business rule throws — a bug, the case the counter is for. */
     static class FailingTasks extends SolverJobTasks {
+        private final Runnable failure;
+
         FailingTasks() {
+            this(() -> {
+                throw new IllegalStateException("simulated solver bug");
+            });
+        }
+
+        FailingTasks(Runnable failure) {
             super(null, null, null, null, null);
+            this.failure = failure;
         }
 
         @Override
         JobTask solve(PlanningEvenement problem, SolveBudget budget, BooleanSupplier shutdownRequested) {
             return job -> {
-                throw new IllegalStateException("simulated solver bug");
+                failure.run();
+                return null;
             };
         }
     }

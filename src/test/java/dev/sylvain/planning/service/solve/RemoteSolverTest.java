@@ -136,6 +136,46 @@ class RemoteSolverTest {
     }
 
     @Test
+    void aProblemPreparedWithOtherRuleBatchesIsRefusedUnderItsOwnCode() throws IOException {
+        byte[] sent = new SolveExchange(new ObjectMapper()).outbound(prepared).payload();
+        String json = new String(
+                new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(sent)).readAllBytes(),
+                java.nio.charset.StandardCharsets.UTF_8);
+        java.io.ByteArrayOutputStream zipped = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.GZIPOutputStream gzip = new java.util.zip.GZIPOutputStream(zipped)) {
+            gzip.write(json.replace("\"batches\":[]", "\"batches\":[\"lot/regle@abc\"]")
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+
+        assertThatThrownBy(() -> client(SECRET)
+                        .submit(zipped.toByteArray(), new SolverConfiguration.SearchSettings(2, 0, 0), VERSION))
+                .isInstanceOfSatisfying(WorkerClient.Refused.class, refused -> {
+                    assertThat(refused.code()).isEqualTo(SolveExchange.BATCHES_CODE);
+                    assertThat(refused.getMessage()).startsWith("L'application et la machine de calcul");
+                });
+        assertThat(worker.isSolving()).isFalse();
+    }
+
+    /** A rule of a batch failing on the worker is told by its code and reaches the job as the rule's failure. */
+    @Test
+    void aRuleOfABatchFailingOnTheWorkerReachesTheJobAsTheRulesFailure() {
+        String sentence = "La règle « r » du lot « l » a échoué (IllegalArgumentException)";
+
+        RemoteSolver.Failed rule = RemoteSolver.failure(
+                new SolveWorker.Status(
+                        SolveWorker.State.FAILED, List.of(), 0, sentence, SolveExchange.RULE_FAILED_CODE),
+                "");
+        RemoteSolver.Failed other = RemoteSolver.failure(
+                new SolveWorker.Status(SolveWorker.State.FAILED, List.of(), 0, sentence, null), "");
+
+        assertThat(dev.sylvain.planning.solver.batch.RuleBatchFailure.in(rule))
+                .get()
+                .extracting(Throwable::getMessage)
+                .isEqualTo(sentence);
+        assertThat(dev.sylvain.planning.solver.batch.RuleBatchFailure.in(other)).isEmpty();
+    }
+
+    @Test
     void aStopEndsTheWorkersSolveAndItsBestPlanLands() {
         RemoteSolver solver = solver(120, SECRET, VERSION, null);
         solver.addEventListener(event -> solver.terminateEarly());

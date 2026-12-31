@@ -180,8 +180,9 @@ public class ScenarioMcpTools {
      * @param editionId    the edition the data really landed in: the one the scenario names if it names one,
      *                     otherwise the one of the call
      * @param editionCreee the edition did not exist and has just been created by this import
-     * @param avertissements what the conversion of an older file format dropped, one sentence each, naming a
-     *                       field or an id, never a person
+     * @param avertissements what the import left aside, one sentence each, naming a field, an id or a rule,
+     *                       never a person: what the conversion of an older file format dropped, a {@code plan:}
+     *                       section ignored, the rules the catalogue does not know (their setting not written)
      */
     public record ImportResult(
             boolean importe, String editionId, String editionNom, boolean editionCreee, List<String> avertissements) {}

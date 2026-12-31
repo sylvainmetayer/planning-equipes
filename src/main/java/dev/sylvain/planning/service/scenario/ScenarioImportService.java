@@ -100,7 +100,12 @@ public class ScenarioImportService {
      * {@code src/main/resources/scenarios}, by name.
      */
     public ScenarioImportOutcome importBundled(String name) {
-        return importScenario(ScenarioYamlReader.readBundledScenario(name), new Landing(false, null, null));
+        ScenarioDto scenario = ScenarioYamlReader.readBundledScenario(name);
+        ScenarioImportOutcome outcome = importScenario(scenario, new Landing(false, null, null));
+        List<String> avertissements = new ArrayList<>(outcome.avertissements());
+        ScenarioDomainMapper.unknownRulesWarning(scenario.contraintes()).ifPresent(avertissements::add);
+        return new ScenarioImportOutcome(
+                outcome.editionId(), outcome.editionNom(), outcome.editionCreee(), avertissements);
     }
 
     /**
@@ -113,6 +118,7 @@ public class ScenarioImportService {
         ScenarioBinder.Bound bound = ScenarioYamlReader.parseScenarioTextWithWarnings(yamlContent);
         ScenarioImportOutcome outcome = importScenario(bound.scenario(), new Landing(false, null, null));
         List<String> avertissements = new ArrayList<>(bound.warnings());
+        ScenarioDomainMapper.unknownRulesWarning(bound.scenario().contraintes()).ifPresent(avertissements::add);
         if (bound.scenario().plan() != null) {
             // Only a restore puts a plan back (ADR 0112): an import by hand would write seats and locks past the
             // checks every other plan write goes through. The section is said ignored, never dropped in silence.
@@ -137,6 +143,10 @@ public class ScenarioImportService {
     public WipeBackupService.Restoration importForRestore(ScenarioDto scenario, Long avant, Runnable scenarioImported) {
         Landing landing = new Landing(true, avant, scenarioImported);
         importScenario(scenario, landing);
+        if (landing.plan != null) {
+            ScenarioDomainMapper.unknownRulesWarning(scenario.contraintes())
+                    .ifPresent(landing.plan.avertissements()::add);
+        }
         return landing.plan;
     }
 

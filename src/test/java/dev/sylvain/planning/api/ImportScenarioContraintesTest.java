@@ -2,6 +2,8 @@ package dev.sylvain.planning.api;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasItem;
 
 import io.quarkus.test.junit.QuarkusTest;
 import java.util.List;
@@ -215,7 +217,7 @@ class ImportScenarioContraintesTest {
     }
 
     @Test
-    void unNomDeRegleInconnuDansLeFichierFaitEchouerLimport() {
+    void anUnknownRuleNameInTheFileIsLeftOutWithAWarning() {
         String yaml = """
                 contraintes:
                   desactivees:
@@ -224,14 +226,15 @@ class ImportScenarioContraintesTest {
 
                 """ + ENTETE;
 
-        // Ignoring it silently would turn a typo into a still-active rule,
-        // with nothing to say so.
+        // The rule of a batch whose jar is not loaded (ADR 0152): never written, and said, so that a
+        // typo does not pass for a rule switched off.
         given().header(HEADER, EDITION)
                 .contentType("text/plain")
                 .body(yaml)
                 .when()
                 .post("/api/reference-data/import-scenario-fichier")
                 .then()
-                .statusCode(400);
+                .statusCode(200)
+                .body("avertissements", hasItem(containsString("« regleQuiNexistePas »")));
     }
 }

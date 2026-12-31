@@ -29,12 +29,23 @@ public final class SolutionManagerConstraintDiagnosticService implements Constra
     private final SolutionManager<PlanningEvenement, HardMediumSoftScore> solutionManager;
 
     public SolutionManagerConstraintDiagnosticService(SolverFactory<PlanningEvenement> solverFactory) {
-        this.solutionManager = SolutionManager.create(solverFactory);
+        this(SolutionManager.create(solverFactory));
+    }
+
+    /** Over a given manager: what lets a Community build test what this class does with its failures. */
+    SolutionManagerConstraintDiagnosticService(
+            SolutionManager<PlanningEvenement, HardMediumSoftScore> solutionManager) {
+        this.solutionManager = solutionManager;
     }
 
     @Override
     public PlanningAnalysis analyze(PlanningEvenement solution) {
-        ScoreAnalysis<HardMediumSoftScore> analysis = solutionManager.analyze(solution);
+        ScoreAnalysis<HardMediumSoftScore> analysis;
+        try {
+            analysis = solutionManager.analyze(solution);
+        } catch (RuntimeException e) {
+            throw ConstraintDiagnosticService.toldToTheScreen(e);
+        }
         List<ConstraintContribution> contributions = analysis.constraintAnalyses().stream()
                 .map(constraintAnalysis -> new ConstraintContribution(
                         constraintAnalysis.constraintRef().id(),

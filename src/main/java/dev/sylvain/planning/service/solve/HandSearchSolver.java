@@ -8,6 +8,7 @@ import ai.timefold.solver.core.api.solver.event.SolverEventListener;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
+import dev.sylvain.planning.solver.batch.RuleBatchFailure;
 import dev.sylvain.planning.solver.handsearch.HandSearch;
 import dev.sylvain.planning.solver.handsearch.HandSearchException;
 import java.util.ArrayList;
@@ -129,6 +130,10 @@ final class HandSearchSolver implements Solver<PlanningEvenement> {
                     scoreBefore,
                     new Failed("Le moteur direct ne peut pas calculer ce problème : " + e.getMessage() + ".", e));
         } catch (RuntimeException e) {
+            // A rule of a batch that failed: its sentence alone, the operator's to act on.
+            if (RuleBatchFailure.in(e).orElse(null) instanceof RuleBatchFailure rule) {
+                throw restored(prepared, before, scoreBefore, new Failed(rule.getMessage(), e));
+            }
             // Anything else is a bug of the engine or of what it was handed: the job says so in
             // a sentence, and the problem goes back as it came like after any other failure.
             throw restored(

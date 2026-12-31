@@ -2,12 +2,15 @@ package dev.sylvain.planning.solver;
 
 import ai.timefold.solver.core.api.score.HardMediumSoftScore;
 import dev.sylvain.planning.domain.ConstraintToggle;
+import dev.sylvain.planning.solver.batch.BatchRule;
+import dev.sylvain.planning.solver.batch.RuleBatches;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Business-facing catalogue of every constraint enforced by
@@ -164,25 +167,6 @@ public final class ConstraintCatalog {
      */
     public static final Set<String> CATEGORIES_LEGALES =
             Set.of(CATEGORIE_LEGAL_MINEURS, CATEGORIE_LEGAL_TEMPS_DE_TRAVAIL);
-
-    /**
-     * The rules the catalogue ships <b>switched off</b>: they exist, they are
-     * described, an organiser can turn them on, but no edition enforces them
-     * unless someone asks. Every other rule is active until an edition says
-     * otherwise — the convention the {@code constraint_toggle} table was born
-     * with.
-     *
-     * <p>A rule lands here when it is a policy rather than an obligation, and
-     * when the organisation this deployment serves fills it outside the plan.
-     * {@code mineurNecessiteEncadrementMajeur} is the case that created the
-     * mechanism: no article of the Code du travail requires an adult beside a
-     * young worker, and the organiser's managers — never planned — provide
-     * that supervision themselves (issue #595, ADR 0041). The legal framework
-     * for minors does not move an inch: {@code travailDeNuitInterditPourMineur},
-     * {@code standReserveAuxMajeurs}, the duration caps and the rest stay
-     * active.</p>
-     */
-    public static final Set<String> DESACTIVEES_PAR_DEFAUT = Set.of(MINEUR_ENCADREMENT, AMPLITUDE_JOURNALIERE_MAX);
 
     /** The rules that ship as a strong preference rather than a normal one, once an edition switches them on. */
     private static final Set<String> STRONG_BY_DEFAULT = Set.of(AMPLITUDE_JOURNALIERE_MAX);
@@ -484,11 +468,16 @@ public final class ConstraintCatalog {
          * {@link Lever}. Empty for a hard rule whose category answers for it.
          */
         public List<Lever> levers() {
-            return LEVERS.getOrDefault(name, List.of());
+            List<Lever> own = LEVERS.get(name);
+            if (own != null) {
+                return own;
+            }
+            // A rule of a batch (ADR 0152) names no lever of its own: its line is where it is set.
+            return BATCH_RULES.stream().anyMatch(rule -> rule.name().equals(name)) ? List.of(Lever.RULE) : List.of();
         }
     }
 
-    private static final List<ConstraintDefinition> DEFINITIONS = List.of(
+    private static final List<ConstraintDefinition> BUILT_IN = List.of(
             new ConstraintDefinition(
                     POSTE_DOIT_ETRE_POURVU,
                     Niveau.HARD,
@@ -850,6 +839,54 @@ public final class ConstraintCatalog {
                             + "réparer le planning en cas d'absence de dernière minute.",
                     "Réserve de polyvalents"));
 
+    /**
+     * The rules of the batches found on the classpath (ADR 0152), none in the
+     * default build. Loaded here, once, so that a rule with incomplete
+     * metadata or a name already taken refuses the first use of the catalogue
+     * — the application's startup reads it — with a message naming the rule
+     * and the batches.
+     */
+    private static final List<BatchRule> BATCH_RULES =
+            RuleBatches.load(BUILT_IN.stream().map(ConstraintDefinition::name).collect(Collectors.toUnmodifiableSet()));
+
+    /**
+     * The rules the catalogue ships <b>switched off</b>: they exist, they are
+     * described, an organiser can turn them on, but no edition enforces them
+     * unless someone asks. Every other rule is active until an edition says
+     * otherwise — the convention the {@code constraint_toggle} table was born
+     * with.
+     *
+     * <p>A rule lands here when it is a policy rather than an obligation, and
+     * when the organisation this deployment serves fills it outside the plan.
+     * {@code mineurNecessiteEncadrementMajeur} is the case that created the
+     * mechanism: no article of the Code du travail requires an adult beside a
+     * young worker, and the organiser's managers — never planned — provide
+     * that supervision themselves (issue #595, ADR 0041). The legal framework
+     * for minors does not move an inch: {@code travailDeNuitInterditPourMineur},
+     * {@code standReserveAuxMajeurs}, the duration caps and the rest stay
+     * active.</p>
+     */
+    public static final Set<String> DESACTIVEES_PAR_DEFAUT = Stream.concat(
+                    Stream.of(MINEUR_ENCADREMENT, AMPLITUDE_JOURNALIERE_MAX),
+                    BATCH_RULES.stream().filter(rule -> !rule.activeByDefault()).map(BatchRule::name))
+            .collect(Collectors.toUnmodifiableSet());
+
+    private static final List<ConstraintDefinition> DEFINITIONS = Stream.concat(
+                    BUILT_IN.stream(),
+                    BATCH_RULES.stream()
+                            .map(rule -> new ConstraintDefinition(
+                                    rule.name(),
+                                    rule.defaultLevel(),
+                                    rule.category(),
+                                    rule.descriptionFrench(),
+                                    rule.shortLabelFrench())))
+            .toList();
+
+    /** The rules of the batches, in the order their constraints and the engine's terms are numbered. */
+    public static List<BatchRule> batchRules() {
+        return BATCH_RULES;
+    }
+
     private ConstraintCatalog() {}
     /**
      * Every definition indexed by name, so a caller can attach the
@@ -867,7 +904,10 @@ public final class ConstraintCatalog {
             .filter(definition ->
                     (CATEGORIE_QUALITE.equals(definition.categorie()) && definition.niveau() == Niveau.MEDIUM)
                             || COUPURE_REPAS_OBLIGATOIRE.equals(definition.name())
-                            || MINEUR_ENCADREMENT.equals(definition.name()))
+                            || MINEUR_ENCADREMENT.equals(definition.name())
+                            || BATCH_RULES.stream()
+                                    .anyMatch(rule -> rule.levelAdjustable()
+                                            && rule.name().equals(definition.name())))
             .map(ConstraintDefinition::name)
             .collect(Collectors.toUnmodifiableSet());
 

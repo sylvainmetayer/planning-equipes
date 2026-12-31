@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpsConfigurator;
 import com.sun.net.httpserver.HttpsServer;
+import dev.sylvain.planning.solver.ConstraintCatalog;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -123,6 +124,8 @@ public final class SolveWorkerServer implements AutoCloseable {
                 route(exchange);
             } catch (SolveWorker.Busy | VersionMismatch e) {
                 answer(exchange, 409, Map.of(ERROR, e.getMessage()));
+            } catch (SolveExchange.BatchesDiffer e) {
+                answer(exchange, 409, Map.of(ERROR, e.getMessage(), "code", SolveExchange.BATCHES_CODE));
             } catch (SolveWorker.Unknown e) {
                 answer(exchange, 404, Map.of(ERROR, e.getMessage()));
             } catch (SolveExchange.Refused | IllegalArgumentException | UncheckedIOException e) {
@@ -296,6 +299,9 @@ public final class SolveWorkerServer implements AutoCloseable {
 
     /** The worker {@code environment} describes, listening. */
     static SolveWorkerServer start(Map<String, String> environment) throws GeneralSecurityException, IOException {
+        // Load the rule batches now (RULE_BATCHES_DIR, read from the process environment as the
+        // application reads it): a folder that cannot be read stops the worker here, not at the first solve.
+        ConstraintCatalog.batchRules();
         String keystore = environment.get("SOLVER_WORKER_TLS_KEYSTORE");
         int port = Integer.parseInt(environment.getOrDefault("SOLVER_WORKER_PORT", "8443"));
         SSLContext tls = keystore == null || keystore.isBlank()

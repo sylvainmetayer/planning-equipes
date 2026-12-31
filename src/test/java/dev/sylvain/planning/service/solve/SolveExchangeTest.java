@@ -282,6 +282,30 @@ class SolveExchangeTest {
     }
 
     @Test
+    void aPayloadPreparedWithOtherRuleBatchesIsRefusedNamingTheDifference() throws IOException {
+        String json = new String(
+                new GZIPInputStream(new ByteArrayInputStream(exchange.write(prepared))).readAllBytes(),
+                StandardCharsets.UTF_8);
+        assertThat(json).contains("\"batches\":[]");
+
+        assertThatThrownBy(() -> exchange.read(gzip(json.replace("\"batches\":[]", "\"batches\":[\"lot/regle@abc\"]"))))
+                .isInstanceOf(SolveExchange.BatchesDiffer.class)
+                .hasMessageContaining("RULE_BATCHES_DIR")
+                .hasMessageContaining("seulement côté application [lot/regle@abc]")
+                .hasMessageContaining("seulement côté machine de calcul []");
+        // A payload that names none (written before the field existed) is one with no batch: this side loads none.
+        assertThat(exchange.read(gzip(json.replace(",\"batches\":[]", "")))).isNotNull();
+    }
+
+    private static byte[] gzip(String text) throws IOException {
+        ByteArrayOutputStream zipped = new ByteArrayOutputStream();
+        try (GZIPOutputStream gzip = new GZIPOutputStream(zipped)) {
+            gzip.write(text.getBytes(StandardCharsets.UTF_8));
+        }
+        return zipped.toByteArray();
+    }
+
+    @Test
     void aTimeslotWithoutAnIdCannotTravel() {
         PosteAffectation seat = prepared.getPostes().get(0);
         Long id = seat.getCreneau().getId();
@@ -353,6 +377,29 @@ class SolveExchangeTest {
                 .hasMessageContaining("0hard/0medium/0soft");
         assertThat(holders(prepared)).isEqualTo(before);
         assertThat(prepared.getScore()).isEqualTo(start);
+    }
+
+    /** A scoring that fails, and fails again on the plan put back: the first failure is the one told. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void aScoringThatFailsTwiceTellsTheFirstFailureAndPutsThePlanBack() {
+        Map<String, String> before = holders(prepared);
+        SolveExchange.Outbound outbound = exchange.outbound(prepared);
+        SolveExchange.Result honest = exchange.resultOf(solve(exchange.read(outbound.payload())), solutionManager);
+        int[] calls = {0};
+        SolutionManager<PlanningEvenement, HardMediumSoftScore> failing =
+                (SolutionManager<PlanningEvenement, HardMediumSoftScore>) java.lang.reflect.Proxy.newProxyInstance(
+                        SolutionManager.class.getClassLoader(), new Class<?>[] {SolutionManager.class}, (p, m, a) -> {
+                            throw new IllegalStateException("call " + ++calls[0]);
+                        });
+
+        assertThatThrownBy(() -> exchange.land(prepared, honest, outbound.realIds(), failing))
+                .hasMessage("call 1")
+                .satisfies(e -> assertThat(e.getSuppressed())
+                        .singleElement()
+                        .extracting(Throwable::getMessage)
+                        .isEqualTo("call 2"));
+        assertThat(holders(prepared)).isEqualTo(before);
     }
 
     @Test
