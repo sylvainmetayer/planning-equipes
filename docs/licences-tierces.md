@@ -75,8 +75,8 @@ exclus — rien de ce qu'ils apportent n'est distribué.
 | `io.agroal:agroal-api` | 3.2.1 | Apache-2.0 |
 | `io.agroal:agroal-narayana` | 3.2.1 | Apache-2.0 |
 | `io.agroal:agroal-pool` | 3.2.1 | Apache-2.0 |
-| `io.github.openhtmltopdf:openhtmltopdf-core` | 1.2.4 | LGPL-2.1-or-later |
-| `io.github.openhtmltopdf:openhtmltopdf-pdfbox` | 1.2.4 | LGPL-2.1-or-later |
+| `io.github.openhtmltopdf:openhtmltopdf-core` | 1.4.1 | LGPL-2.1-or-later |
+| `io.github.openhtmltopdf:openhtmltopdf-pdfbox` | 1.4.1 | LGPL-2.1-or-later |
 | `io.micrometer:micrometer-commons` | 1.17.1 | Apache-2.0 |
 | `io.micrometer:micrometer-core` | 1.17.1 | Apache-2.0 |
 | `io.micrometer:micrometer-observation` | 1.17.1 | Apache-2.0 |
