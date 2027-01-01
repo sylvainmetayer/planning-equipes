@@ -345,6 +345,7 @@ class RemoteSolverTest {
         assertThat(solver.isEveryProblemChangeProcessed()).isTrue();
         assertThatThrownBy(() -> solver.addProblemChange(null)).isInstanceOf(UnsupportedOperationException.class);
         assertThatThrownBy(() -> solver.addProblemChanges(List.of())).isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> solver.solveAndSummarize(prepared)).isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test

@@ -124,7 +124,7 @@ jobs:
       - name: Start Keycloak
         env:
           # renovate: datasource=docker depName=quay.io/keycloak/keycloak
-          KEYCLOAK_IMAGE: quay.io/keycloak/keycloak:26.4.7
+          KEYCLOAK_IMAGE: quay.io/keycloak/keycloak:26.8.4
         run: |
           docker run -d --name keycloak -p 127.0.0.1:8180:8080 \
             -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
