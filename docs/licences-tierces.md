@@ -311,14 +311,14 @@ coûterait une notice manquante.
 
 | Paquet | Version | Licence |
 | --- | --- | --- |
-| `@angular/cdk` | 22.3.4 | MIT |
+| `@angular/cdk` | 22.3.5 | MIT |
 | `@angular/common` | 22.3.4 | MIT |
 | `@angular/compiler-cli` | 22.3.4 | MIT |
 | `@angular/compiler` | 22.3.4 | MIT |
 | `@angular/core` | 22.3.4 | MIT |
 | `@angular/forms` | 22.3.4 | MIT |
 | `@angular/localize` | 22.3.4 | MIT |
-| `@angular/material` | 22.3.4 | MIT |
+| `@angular/material` | 22.3.5 | MIT |
 | `@angular/platform-browser` | 22.3.4 | MIT |
 | `@angular/router` | 22.3.4 | MIT |
 | `@babel/code-frame` | 8.0.6 | MIT |
