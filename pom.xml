@@ -208,7 +208,7 @@
         <dependency>
             <groupId>io.github.openhtmltopdf</groupId>
             <artifactId>openhtmltopdf-pdfbox</artifactId>
-            <version>1.2.4</version>
+            <version>1.4.1</version>
             <exclusions>
                 <!-- PDFBox logs through commons-logging: routed to the
                      application's log by the JBoss adapter below. -->
