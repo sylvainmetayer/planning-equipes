@@ -128,7 +128,7 @@ jobs:
       - name: Scan baseline (ZAP)
         env:
           # renovate: datasource=docker depName=ghcr.io/zaproxy/zaproxy
-          ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:2.17.0
+          ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:2.17.1
         run: |
           mkdir -p "$RUNNER_TEMP/zap"
           cp .github/zap-baseline.tsv "$RUNNER_TEMP/zap/"
