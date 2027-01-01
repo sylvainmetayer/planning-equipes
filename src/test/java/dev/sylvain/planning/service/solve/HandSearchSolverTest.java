@@ -357,6 +357,16 @@ class HandSearchSolverTest {
         assertThat(loaded.disagreements()).isEmpty();
     }
 
+    @Test
+    void aRunIsNotSummarized() {
+        HandSearchFixtures.Loaded loaded = HandSearchFixtures.load(SCENARIO);
+        HandSearchSolver solver =
+                new HandSearchSolver(hand(1), 0, loaded.configuration().solutionManager());
+
+        assertThatThrownBy(() -> solver.solveAndSummarize(loaded.problem()))
+                .isInstanceOf(UnsupportedOperationException.class);
+    }
+
     /** The path a worker takes: settings alone, no reference data. */
     @Test
     void aPreparedProblemIsSolvedByTheDirectEngineOnTheSettingsAlone() {
