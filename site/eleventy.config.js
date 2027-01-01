@@ -2,6 +2,8 @@ import { build } from 'esbuild';
 import { statSync } from 'node:fs';
 import { annotate, markdown, markdownInline, typo } from './src/text.js';
 import copyOf from './src/_data/copy.js';
+import site from './src/_data/site.json' with { type: 'json' };
+import indexnow from './src/indexnow.js';
 import schema from './src/schema.js';
 import { toMarkdown } from './src/markdown.js';
 
@@ -55,6 +57,8 @@ export default function config(eleventyConfig) {
       minify: true,
     });
   });
+
+  eleventyConfig.on('eleventy.after', ({ dir }) => indexnow(dir.output, site.url));
 
   const copy = copyOf();
   eleventyConfig.addTransform('annotate', function (content) {
