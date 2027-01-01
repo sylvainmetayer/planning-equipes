@@ -3,6 +3,7 @@ package dev.sylvain.planning.service.solve;
 import ai.timefold.solver.core.api.score.HardMediumSoftScore;
 import ai.timefold.solver.core.api.solver.SolutionManager;
 import ai.timefold.solver.core.api.solver.Solver;
+import ai.timefold.solver.core.api.solver.SolverRunResult;
 import ai.timefold.solver.core.api.solver.change.ProblemChange;
 import ai.timefold.solver.core.api.solver.event.BestSolutionChangedEvent;
 import ai.timefold.solver.core.api.solver.event.SolverEventListener;
@@ -135,6 +136,11 @@ final class RemoteSolver implements Solver<PlanningEvenement> {
         } finally {
             solving = false;
         }
+    }
+
+    @Override
+    public SolverRunResult<PlanningEvenement> solveAndSummarize(PlanningEvenement prepared) {
+        throw new UnsupportedOperationException("A remote solve returns no run statistics");
     }
 
     private PlanningEvenement solveRemotely(PlanningEvenement prepared) {

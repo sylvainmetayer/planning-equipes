@@ -3,6 +3,7 @@ package dev.sylvain.planning.service.solve;
 import ai.timefold.solver.core.api.score.HardMediumSoftScore;
 import ai.timefold.solver.core.api.solver.SolutionManager;
 import ai.timefold.solver.core.api.solver.Solver;
+import ai.timefold.solver.core.api.solver.SolverRunResult;
 import ai.timefold.solver.core.api.solver.change.ProblemChange;
 import ai.timefold.solver.core.api.solver.event.SolverEventListener;
 import dev.sylvain.planning.domain.Animateur;
@@ -142,6 +143,11 @@ final class HandSearchSolver implements Solver<PlanningEvenement> {
         } finally {
             solving = false;
         }
+    }
+
+    @Override
+    public SolverRunResult<PlanningEvenement> solveAndSummarize(PlanningEvenement prepared) {
+        throw new UnsupportedOperationException("The direct engine returns no run statistics");
     }
 
     /**
