@@ -18,6 +18,7 @@ import dev.sylvain.planning.service.referentiel.JoursEvenement;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.TypologieService;
 import dev.sylvain.planning.service.referentiel.WrittenAnimateur;
+import dev.sylvain.planning.service.solve.RefusedWhileSolving;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -434,7 +435,12 @@ public class DeclarationDisponibiliteService {
      * 409 with the fiche untouched. The residual window is the opposite one — a
      * claimed decision whose write then fails — and it is the better failure:
      * it surfaces as a 500 the admin sees, on a declaration they can read.</p>
+     *
+     * <p><b>Refused as a whole while a solve runs</b>: the write of the fiche
+     * is, and refusing only there left the declaration recorded as APPLIQUEE
+     * over a fiche nobody had touched.</p>
      */
+    @RefusedWhileSolving
     public DeclarationAppliquee apply(String id) {
         DeclarationDisponibilite declaration = pendingOrFail(id);
         Animateur animateur = referenceDataService

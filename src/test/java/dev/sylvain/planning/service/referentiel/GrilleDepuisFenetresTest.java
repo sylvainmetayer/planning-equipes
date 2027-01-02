@@ -76,6 +76,19 @@ class GrilleDepuisFenetresTest {
         assertThat(derivation.coupures().get(0).standIds()).containsExactly("A", "B");
     }
 
+    /** A consigne adds the créneaux of its openings itself, and takes them away when it is lifted. */
+    @Test
+    void anOpeningLaidByAConsigneDerivesNoCreneau() {
+        Stand stand = stand("A", fenetre(10, 18));
+        PlageStand soiree = PlageStand.ouverture(null, JOUR_1, LocalTime.of(20, 0), LocalTime.of(23, 0), null);
+        soiree.setConsigne(true);
+        stand.getPlages().add(soiree);
+
+        Derivation derivation = GrilleDepuisFenetres.deriver(List.of(stand), oneDay(LocalTime.of(20, 0)));
+
+        assertThat(heures(derivation.creneaux())).containsExactly("10:00-18:00");
+    }
+
     /** Midnight as the closing hour: the last créneau ends 00:00, the way the domain writes a nocturne. */
     @Test
     void uneFermetureAMinuitDonneUnDernierCreneauQuiFranchitMinuit() {

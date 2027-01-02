@@ -21,6 +21,7 @@ import dev.sylvain.planning.service.espace.DeclarationRateLimiter;
 import dev.sylvain.planning.service.publication.PlanPublicationService;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
+import dev.sylvain.planning.testing.OwnerDataSource;
 import io.quarkus.mailer.Mail;
 import io.quarkus.mailer.MockMailbox;
 import io.quarkus.test.junit.QuarkusMock;
@@ -35,6 +36,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -77,6 +79,9 @@ class DemandeEchangeFlowTest {
 
     @Inject
     DataSource dataSource;
+
+    @Inject
+    OwnerDataSource ownerDataSource;
 
     @Inject
     MockMailbox mailbox;
@@ -219,6 +224,52 @@ class DemandeEchangeFlowTest {
                 .post("/api/echanges/" + demandeId + "/refus")
                 .then()
                 .statusCode(400);
+    }
+
+    /** The locks are written with the seats: when one fails, the swap is not accepted and nobody has moved. */
+    @Test
+    void aSwapWhoseLocksCannotBeWrittenIsNotAccepted() throws SQLException {
+        persistTwoSeatPlanning();
+        String demandeId = given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("[{\"creneauId\":" + CRENEAU_ID + ",\"standId\":\"ECH-S1\",\"cibleId\":\"ECH-B\"}]")
+                .when()
+                .post("/api/espace-animateur/" + tokenOf("ECH-A") + "/demandes")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("[0].id");
+        agreementFromBruno(demandeId);
+
+        try (Connection owner = ownerDataSource.getConnection();
+                Statement ddl = owner.createStatement()) {
+            ddl.execute(
+                    "ALTER TABLE verrouillage_planning ADD CONSTRAINT ech_no_lock CHECK (raison IS NULL) NOT VALID");
+            try {
+                given().header("X-Edition-Id", "E1")
+                        .contentType(ContentType.JSON)
+                        .body("{}")
+                        .when()
+                        .post("/api/echanges/" + demandeId + "/acceptation")
+                        .then()
+                        .statusCode(500);
+            } finally {
+                ddl.execute("ALTER TABLE verrouillage_planning DROP CONSTRAINT ech_no_lock");
+            }
+        }
+
+        PlanningEvenement apres = persistence.loadPersistedPlanning();
+        assertThat(occupant(apres, "ECH-S1")).isEqualTo("ECH-A");
+        assertThat(occupant(apres, "ECH-S2")).isEqualTo("ECH-B");
+        // Still pending: the same request goes through once the failure is over.
+        given().header("X-Edition-Id", "E1")
+                .contentType(ContentType.JSON)
+                .body("{}")
+                .when()
+                .post("/api/echanges/" + demandeId + "/acceptation")
+                .then()
+                .statusCode(200)
+                .body("statut", equalTo("ACCEPTEE"));
     }
 
     @Test

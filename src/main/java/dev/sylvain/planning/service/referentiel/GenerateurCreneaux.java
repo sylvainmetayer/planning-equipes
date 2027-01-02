@@ -8,6 +8,7 @@ import dev.sylvain.planning.domain.VacationType;
 import dev.sylvain.planning.service.BusinessError;
 import dev.sylvain.planning.service.ReferenceDataChangeTracker;
 import dev.sylvain.planning.service.consigne.ConsigneRepository;
+import dev.sylvain.planning.service.espace.JourJClock;
 import dev.sylvain.planning.service.referentiel.CreneauGridService.RapportGrille;
 import dev.sylvain.planning.service.referentiel.JourneesTypesMaterialisation.Affectation;
 import dev.sylvain.planning.service.referentiel.JourneesTypesMaterialisation.Plan;
@@ -71,6 +72,8 @@ public class GenerateurCreneaux {
 
     private final CreneauService creneauService;
 
+    private final JourJClock clock;
+
     @Inject
     public GenerateurCreneaux(
             GabaritRepository repository,
@@ -78,7 +81,9 @@ public class GenerateurCreneaux {
             ReferenceDataChangeTracker changeTracker,
             ConsigneRepository consignes,
             ReferenceDataService referentiel,
-            CreneauService creneauService) {
+            CreneauService creneauService,
+            JourJClock clock) {
+        this.clock = clock;
         this.repository = repository;
         this.creneaux = creneaux;
         this.changeTracker = changeTracker;
@@ -446,7 +451,23 @@ public class GenerateurCreneaux {
     }
 
     private GrilleDepuisFenetres.Derivation derive(Demande demande) {
+        if (demande.remplacer()) {
+            refuseIfConsigneAhead();
+        }
         return GrilleDepuisFenetres.deriver(referentiel.listStands(), demande.derivation());
+    }
+
+    /** Replacing the whole grid would drop the créneaux a consigne added, and leave its openings without any. */
+    private void refuseIfConsigneAhead() {
+        LocalDate today = clock.today();
+        List<LocalDate> ahead = datesSousConsigne().stream()
+                .filter(date -> !date.isBefore(today))
+                .toList();
+        if (!ahead.isEmpty()) {
+            throw new BusinessError.Invalid("Une consigne est en place le "
+                    + ahead.stream().map(LocalDate::toString).collect(Collectors.joining(", "))
+                    + " : levez-la avant de remplacer la grille, ou ajoutez les créneaux sans remplacer");
+        }
     }
 
     private static Generation fromTemplates(List<Creneau> crees, RapportApplication rapport) {

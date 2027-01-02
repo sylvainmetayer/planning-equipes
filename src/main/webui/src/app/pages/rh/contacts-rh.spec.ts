@@ -97,6 +97,21 @@ describe('ContactsRh', () => {
     expect(notification.lien).toBeUndefined();
   });
 
+  it('closes the form and drops the lines when the edition changes', async () => {
+    const { api } = setup();
+    const fixture = await render();
+    fixture.nativeElement.querySelectorAll('tbody button')[0].click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('input[name="urgenceNom"]')).not.toBeNull();
+
+    // The other edition is still loading: neither the draft nor the people of the first one remain.
+    api.contacts.mockReturnValueOnce(new Promise(() => undefined));
+    fixture.componentRef.setInput('editionId', 'E2');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('input[name="urgenceNom"]')).toBeNull();
+    expect(text(fixture)).not.toContain('Camille');
+  });
+
   it('tells a refusal and keeps the form open', async () => {
     const { notifications } = setup(() => Promise.reject(new Error('Numéro invalide')));
     const fixture = await render();

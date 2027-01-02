@@ -2,6 +2,7 @@ package dev.sylvain.planning.api;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItems;
@@ -11,10 +12,15 @@ import static org.hamcrest.Matchers.is;
 import dev.sylvain.planning.domain.Animateur;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.Edition;
+import dev.sylvain.planning.domain.PlanningEvenement;
+import dev.sylvain.planning.domain.PosteAffectation;
+import dev.sylvain.planning.domain.Stand;
 import dev.sylvain.planning.service.ReferenceDataChangeTracker;
 import dev.sylvain.planning.service.edition.EditionService;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.referentiel.TypologieItem;
+import dev.sylvain.planning.service.solve.PlanningPersistenceService;
+import dev.sylvain.planning.service.solve.SolverJobService;
 import io.quarkus.arc.Arc;
 import io.quarkus.mailer.Mail;
 import io.quarkus.mailer.MockMailbox;
@@ -23,11 +29,13 @@ import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -60,6 +68,12 @@ class DeclarationDisponibiliteFlowTest {
 
     @Inject
     MockMailbox mailbox;
+
+    @Inject
+    PlanningPersistenceService persistence;
+
+    @Inject
+    SolverJobService solverJobs;
 
     private String session;
 
@@ -419,6 +433,56 @@ class DeclarationDisponibiliteFlowTest {
                 .as("a refused declaration must never have touched the fiche")
                 .isEmpty();
         assertThat(alice().getSouhaits()).isEmpty();
+    }
+
+    /** A solve holds the edition: the application is refused before the decision is claimed, not halfway. */
+    @Test
+    void applyingWhileASolveRunsIsRefusedAndTheDeclarationStaysPending() {
+        openWindow(null, null, false);
+        String id = declarer("[\"2026-07-10\"]", souhaits(typologieUn));
+        Creneau creneau = new Creneau(9811L, 1, JOUR_UN, LocalTime.of(14, 0), LocalTime.of(16, 0));
+        Stand stand = new Stand("DEC-S1", "Stand DEC-S1", Set.of(), 1, 1, false);
+        Animateur occupant = new Animateur("DEC-SOLVE", "Prenom", "Nom", LocalDate.of(1990, 1, 1), false);
+        PosteAffectation poste = new PosteAffectation("DEC-P1", stand, creneau);
+        poste.setAnimateur(occupant);
+        PlanningEvenement probleme = new PlanningEvenement(JOUR_UN, List.of(occupant), List.of(poste));
+        String jobId = null;
+        try {
+            persistence.persist(probleme);
+            waitForFreeSolver();
+            jobId = solverJobs.submitSolve(probleme, 60L).getId();
+
+            given().header("X-Edition-Id", "E1")
+                    .contentType(ContentType.JSON)
+                    .when()
+                    .post("/api/disponibilites/" + id + "/application")
+                    .then()
+                    .statusCode(409)
+                    .body("id", equalTo(jobId));
+
+            given().header("X-Edition-Id", "E1")
+                    .when()
+                    .get("/api/disponibilites")
+                    .then()
+                    .statusCode(200)
+                    .body("find { it.id == '" + id + "' }.statut", equalTo("EN_ATTENTE"));
+            assertThat(alice().getJoursIndisponibles()).isEmpty();
+        } finally {
+            if (jobId != null) {
+                solverJobs.cancel(jobId);
+            }
+            waitForFreeSolver();
+            persistence.persist(new PlanningEvenement(JOUR_UN, List.of(), List.of()));
+            referenceData.deleteStand("DEC-S1");
+            referenceData.deleteAnimateur("DEC-SOLVE");
+            referenceData.deleteCreneaux(List.of(9811L));
+        }
+    }
+
+    private void waitForFreeSolver() {
+        await().atMost(Duration.ofSeconds(120))
+                .pollInterval(Duration.ofMillis(500))
+                .until(() -> solverJobs.findActive().isEmpty());
     }
 
     @Test

@@ -93,13 +93,21 @@ public class VerrouillageRepository {
      * error, it is already locked.
      */
     public void saveVerrouillage(VerrouillagePlanning verrouillage) {
+        try (Connection connection = dataSource.getConnection()) {
+            saveVerrouillage(connection, verrouillage);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to save planning lock " + verrouillage.getId(), e);
+        }
+    }
+
+    /** Same insert, inside the caller's transaction: an accepted swap moves its seats and locks them, or neither. */
+    void saveVerrouillage(Connection connection, VerrouillagePlanning verrouillage) throws SQLException {
         String sql = """
  INSERT INTO verrouillage_planning (edition_id, id, type, animateur_id, stand_id, creneau_id,
                                     creneau_date, creneau_heure_debut, creneau_heure_fin, jour, raison, cree_le)
  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
  ON CONFLICT DO NOTHING""";
-        try (Connection connection = dataSource.getConnection();
-                BoundStatement ps = scope.prepare(connection, sql)) {
+        try (BoundStatement ps = scope.prepare(connection, sql)) {
             ps.setString(verrouillage.getId());
             ps.setString(verrouillage.getType() != null ? verrouillage.getType().name() : null);
             ps.setString(verrouillage.getAnimateurId());
@@ -113,8 +121,6 @@ public class VerrouillageRepository {
             Instant creeLe = verrouillage.getCreeLe() != null ? verrouillage.getCreeLe() : Instant.now();
             ps.setTimestamp(Timestamp.from(creeLe));
             ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new IllegalStateException("Failed to save planning lock " + verrouillage.getId(), e);
         }
     }
 

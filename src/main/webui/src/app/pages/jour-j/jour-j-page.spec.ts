@@ -288,6 +288,32 @@ describe('JourJPage', () => {
     expect(text()).not.toContain('Demain');
   });
 
+  it('shows nobody of today once tomorrow is asked for and cannot be read', async () => {
+    await search('alice');
+    expect(racine().querySelector('[data-absent-pour]')).not.toBeNull();
+    jourJ.etat.mockImplementation(() => Promise.reject(new Error('Réseau perdu')));
+    await TestBed.inject(Router).navigateByUrl('/?date=2026-07-09');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(text()).toContain('Réseau perdu');
+    expect(racine().querySelector('[data-absent-pour]')).toBeNull();
+    expect(racine().querySelector('.aujourdhui-date')).toBeNull();
+  });
+
+  it('drops a reading that answers after a later one', async () => {
+    let repondre: (valeur: EtatJourJ) => void = () => undefined;
+    jourJ.etat.mockImplementationOnce(() => new Promise((resolve) => (repondre = resolve)));
+    await TestBed.inject(Router).navigateByUrl('/?date=2026-07-09');
+    jourJ.etat.mockImplementation(() => Promise.resolve({ ...etat(), date: '2026-07-10' }));
+    await TestBed.inject(Router).navigateByUrl('/?date=2026-07-10');
+    await fixture.whenStable();
+    repondre({ ...etat(), date: '2026-07-09' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(racine().querySelector('a[href="/journee?date=2026-07-10"]')).not.toBeNull();
+  });
+
   it('downloads the control sheet of the day shown, and reminds that it holds phone numbers', async () => {
     await TestBed.inject(Router).navigateByUrl('/?date=2026-07-09');
     await fixture.whenStable();

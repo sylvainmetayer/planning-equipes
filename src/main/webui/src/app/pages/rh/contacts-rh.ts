@@ -3,6 +3,7 @@ import {
   Component,
   inject,
   input,
+  linkedSignal,
   resource,
   signal,
   ViewEncapsulation,
@@ -61,10 +62,14 @@ export class ContactsRh {
     params: () => this.editionId(),
     loader: ({ params }) => this.api.contacts(params),
   });
-  protected readonly lignes = retainedValue(this.contacts);
+  protected readonly lignes = retainedValue(this.contacts, this.editionId);
   protected readonly erreur = errorText(this.contacts);
 
-  protected readonly editing = signal<string | null>(null);
+  /** Closed by a change of edition: a draft opened on one must not be saved on another, which may hold the same ids. */
+  protected readonly editing = linkedSignal<string, string | null>({
+    source: this.editionId,
+    computation: () => null,
+  });
   protected readonly brouillon = signal<BrouillonContacts>(draftOf(null));
   protected readonly saving = signal(false);
 

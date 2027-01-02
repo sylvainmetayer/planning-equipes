@@ -204,6 +204,8 @@ public class ScenarioImportService {
                         .getContraintesAdHoc()
                         .forEach(contrainte -> contrainte.setCreeParUtilisateurId(auteur));
             }
+            // importFromPlanning asks the same, but after the parameters are written.
+            referenceDataService.checkImportable(importe.planning());
             sections.parametresLegaux().ifPresent(referenceDataService::updateParametresLegaux);
             sections.parametresQualite().ifPresent(referenceDataService::updateParametresQualite);
             referenceDataService.importFromPlanning(importe.planning());

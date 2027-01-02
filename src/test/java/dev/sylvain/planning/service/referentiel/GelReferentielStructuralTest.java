@@ -202,6 +202,7 @@ class GelReferentielStructuralTest {
                     "ReferenceDataService#writeVerrouillage(VerrouillagePlanning)",
                     "a planning lock freezes seats, not fiches: another object, open under a freeze"),
             Map.entry("ReferenceDataService#createVerrouillage(VerrouillagePlanning)", "same"),
+            Map.entry("ReferenceDataService#createVerrouillage(Connection,VerrouillagePlanning)", "same"),
             Map.entry("ReferenceDataService#deleteVerrouillage(String)", "same"),
             Map.entry(
                     "ReferenceDataService#updateParametresLegaux(ParametresLegaux)",

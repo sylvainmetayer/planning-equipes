@@ -8,6 +8,8 @@ import dev.sylvain.planning.service.Ids;
 import dev.sylvain.planning.service.ReferenceDataChangeTracker;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -51,6 +53,21 @@ public class VerrouillageService {
      * not exist. Locking an already locked target is a no-op, not an error.
      */
     public VerrouillagePlanning create(VerrouillagePlanning verrouillage) {
+        prepare(verrouillage);
+        repository.saveVerrouillage(verrouillage);
+        changeTracker.markModified();
+        return verrouillage;
+    }
+
+    /** {@link #create(VerrouillagePlanning)} inside the caller's transaction. */
+    VerrouillagePlanning create(Connection connection, VerrouillagePlanning verrouillage) throws SQLException {
+        prepare(verrouillage);
+        repository.saveVerrouillage(connection, verrouillage);
+        changeTracker.markModified();
+        return verrouillage;
+    }
+
+    private void prepare(VerrouillagePlanning verrouillage) {
         if (verrouillage.getType() == null) {
             throw new BusinessError.Invalid("Type de verrouillage manquant");
         }
@@ -62,9 +79,6 @@ public class VerrouillageService {
         if (verrouillage.getCreeLe() == null) {
             verrouillage.setCreeLe(Instant.now());
         }
-        repository.saveVerrouillage(verrouillage);
-        changeTracker.markModified();
-        return verrouillage;
     }
 
     public void delete(String id) {
