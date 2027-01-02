@@ -36,6 +36,8 @@ const PAGES = [
   '/debug',
   '/aide',
   '/nouveautes',
+  '/rh',
+  '/responsable',
 ];
 
 for (const largeur of [360, 390]) {
@@ -47,9 +49,9 @@ for (const largeur of [360, 390]) {
     const debordements: string[] = [];
     for (const chemin of PAGES) {
       await page.goto(chemin);
-      await expect(page.locator('#contenu')).not.toBeEmpty();
+      await expect(page.locator('#contenu, main').first()).not.toBeEmpty();
       const mesure = await page.evaluate(() => {
-        const barre = document.querySelector<HTMLElement>('.app-toolbar');
+        const barre = document.querySelector<HTMLElement>('mat-toolbar');
         return {
           document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           barre: barre ? barre.scrollWidth - barre.clientWidth : 0,
