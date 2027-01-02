@@ -19,8 +19,9 @@
 }
 
 @media (max-width: 56rem) {
+  /* minmax(0, …): a bare 1fr grows to the table's width and pushes the delete buttons off a phone. */
   .gabarits-colonnes {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

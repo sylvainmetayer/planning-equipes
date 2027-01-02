@@ -1,5 +1,8 @@
 .responsable-toolbar {
-  gap: 0.5rem;
+  gap: 0 0.5rem;
+  /* On a phone the buttons take a second line instead of covering the title. */
+  flex-wrap: wrap;
+  --mat-toolbar-mobile-height: auto;
 }
 
 .responsable-title {
