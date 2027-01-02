@@ -83,7 +83,7 @@ POST /api/generateur-creneaux/apercu
 
 - `heureFermeture` donne une fin aux fenêtres « jusqu'à la fermeture » (`00:00` pour minuit : le dernier créneau franchit minuit).
 - Une tranche plus courte que `dureeMinimaleMinutes` (15 par défaut) rejoint la suivante, ou la précédente à défaut ; un trou plus court est refermé plutôt que de couper le créneau en deux.
-- `remplacer` juge et, à l'écriture, remplace toute la grille, le plan résolu partant avec elle ; sinon les créneaux s'ajoutent.
+- `remplacer` juge et, à l'écriture, remplace toute la grille, le plan résolu partant avec elle ; sinon les créneaux s'ajoutent. Refusé (`400`) tant qu'une consigne est en place aujourd'hui ou plus tard : ses créneaux partiraient avec la grille. Les ouvertures posées par une consigne ne donnent jamais de créneau dérivé.
 
 Seuls les jours qu'un stand déclare « ouvert sur ces fenêtres » participent : un stand muet sur un jour est ouvert quand les autres le sont. La réponse porte les créneaux, les `coupures`, les `joursSansFenetre` et le verdict `controle` ; `400` sans aucune fenêtre.
 

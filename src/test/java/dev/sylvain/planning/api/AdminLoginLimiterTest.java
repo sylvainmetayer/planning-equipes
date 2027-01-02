@@ -22,6 +22,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -99,6 +103,30 @@ class AdminLoginLimiterTest {
                 .extract()
                 .cookie("planning-session");
         assertThat(cookie).isNotBlank();
+    }
+
+    /** Sent at once, they all used to read « no failure yet » and to get their try: the ceiling holds for a burst too. */
+    @Test
+    void aBurstGetsNoMoreTriesThanTheCeiling() {
+        String address = "203.0.113.60";
+        List<CompletableFuture<Integer>> burst;
+        try (ExecutorService pool = Executors.newFixedThreadPool(20)) {
+            burst = Stream.generate(() -> CompletableFuture.supplyAsync(
+                            () -> login(address, "mauvais").statusCode(), pool))
+                    .limit(20)
+                    .toList();
+        }
+
+        assertThat(burst.stream().map(CompletableFuture::join).filter(status -> status != 429))
+                .hasSizeBetween(1, 2);
+    }
+
+    /** Every slot reserved comes back: as many successful logins as wanted, one after the other. */
+    @Test
+    void successfulLoginsHoldNoSlot() {
+        for (int i = 0; i < 5; i++) {
+            login("203.0.113.61", MOT_DE_PASSE_DEV).then().statusCode(anyOf(is(302), is(200)));
+        }
     }
 
     /**

@@ -126,6 +126,9 @@ public class AdminLoginLimiter {
         return path != null && path.endsWith(CHEMIN_CONNEXION) && !isLocalLoginPath(path);
     }
 
+    /** Set on a request that holds a slot of {@link #failures} not settled yet. */
+    private static final String RESERVED = AdminLoginLimiter.class.getName() + ".reserved";
+
     /** After the security headers, before anything handles the request. */
     private static final int PRIORITE = 250;
 
@@ -216,7 +219,7 @@ public class AdminLoginLimiter {
         }
         String address = address(contexte);
         // The password step asks its own lock in the resource, which knows the account.
-        long attente = lockoutFor(contexte.normalizedPath(), address);
+        long attente = lockoutFor(contexte, address);
         if (attente > 0) {
             contexte.response()
                     .setStatusCode(429)
@@ -228,6 +231,9 @@ public class AdminLoginLimiter {
         }
         if (!isPasswordStepPath(contexte.normalizedPath()) && contexte.request().method() == HttpMethod.POST) {
             boolean locale = isLocalLoginPath(contexte.normalizedPath());
+            if (!locale) {
+                settleWhenOver(contexte, address);
+            }
             // Just before the headers leave, so the instant is noted before the client can use the cookie.
             String previous = requestSessionCookie(contexte);
             contexte.addHeadersEndHandler(v -> {
@@ -251,11 +257,37 @@ public class AdminLoginLimiter {
     }
 
     /** Seconds the address is locked out of this login path; 0 when it may try. */
-    private long lockoutFor(String path, String address) {
+    private long lockoutFor(RoutingContext contexte, String address) {
+        String path = contexte.normalizedPath();
         if (isPasswordStepPath(path)) {
             return 0;
         }
-        return isLocalLoginPath(path) ? localAddressLockout(address) : lockoutSeconds(address);
+        if (isLocalLoginPath(path)) {
+            return localAddressLockout(address);
+        }
+        // A post tries a password: its slot is reserved, so that a burst sent in parallel gets no more than the
+        // ceiling's worth of guesses. Anything else only reads the lock.
+        return contexte.request().method() == HttpMethod.POST
+                ? failures.reserve(address, config.maxEchecs(), config.dureeBlocage())
+                : lockoutSeconds(address);
+    }
+
+    /**
+     * Gives back the slot a post to the admin form reserved, once its response is over, whatever became of it: a
+     * failure has settled it on the way ({@link #recordFailure}), a success clears the run, anything else — the
+     * closed break-glass door, a connection dropped — counts for nothing.
+     */
+    private void settleWhenOver(RoutingContext contexte, String address) {
+        contexte.put(RESERVED, Boolean.TRUE);
+        contexte.addEndHandler(issue -> {
+            if (contexte.remove(RESERVED) != null) {
+                boolean opened = issue.succeeded() && successfulLogin(contexte);
+                failures.settle(
+                        address,
+                        opened ? FailureLockout.Outcome.SUCCESS : FailureLockout.Outcome.NEITHER,
+                        config.dureeBlocage());
+            }
+        });
     }
 
     private void recordSuccess(String address, boolean locale) {
@@ -342,13 +374,15 @@ public class AdminLoginLimiter {
             boolean reached = pairRun == ceiling || addressRun == ceiling * LOCAL_ADDRESS_FACTOR;
             run = reached ? ceiling : 0;
         } else {
-            run = failures.recordFailure(address, config.dureeBlocage());
+            run = routage.remove(RESERVED) != null
+                    ? failures.settle(address, FailureLockout.Outcome.FAILURE, config.dureeBlocage())
+                    : failures.recordFailure(address, config.dureeBlocage());
         }
         List<LoginJournalEntry> lines = new ArrayList<>();
         lines.add(new LoginJournalEntry(0, now, Evenement.ECHEC, address));
         // Equal, not at least: the lock engages once, on the failure that
         // reaches the ceiling — a parallel straggler past it adds no lockout.
-        if (run == ceiling) {
+        if (ceiling > 0 && run == ceiling) {
             lines.add(new LoginJournalEntry(0, now, Evenement.VERROUILLAGE, address));
         }
         recordAttempt(true, lines);

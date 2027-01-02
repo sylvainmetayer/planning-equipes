@@ -63,13 +63,13 @@ final class ClientAddress {
         return peer;
     }
 
-    /** {@code X-Forwarded-For} split into its entries, empty when absent. */
+    /**
+     * {@code X-Forwarded-For} split into its entries, empty when absent. Every line of the header, in order: a
+     * proxy may add its own line instead of extending the client's, and the first one alone is then the forged one.
+     */
     private static List<String> forwardedFor(RoutingContext context) {
-        String header = context.request().getHeader("X-Forwarded-For");
-        if (header == null || header.isBlank()) {
-            return List.of();
-        }
-        return Arrays.stream(header.split(","))
+        return context.request().headers().getAll("X-Forwarded-For").stream()
+                .flatMap(line -> Arrays.stream(line.split(",")))
                 .map(String::trim)
                 .filter(value -> !value.isEmpty())
                 .toList();

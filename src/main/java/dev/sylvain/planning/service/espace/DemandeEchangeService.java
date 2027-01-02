@@ -585,8 +585,8 @@ public class DemandeEchangeService {
                         demande.getCibleId(),
                         simulation.standCibleId());
             }
+            poserVerrouillages(connection, demande);
         });
-        poserVerrouillages(demande);
         notifications.fire(new Notification.SwapArbitrated(true));
         return demande;
     }
@@ -627,8 +627,9 @@ public class DemandeEchangeService {
     /**
      * One lock per animateur on the échanged créneau: what each of them holds
      * there after the swap is frozen, the rest of their planning stays free.
+     * Written with the seats: a swap accepted without its locks is undone by the next solve.
      */
-    private void poserVerrouillages(DemandeEchange demande) {
+    private void poserVerrouillages(Connection connection, DemandeEchange demande) throws SQLException {
         // Directed exchange: each animateur is pinned on the créneau they now
         // hold a seat on (the target took the demandeur's créneau and vice
         // versa). Plain exchange: both end up on the demandeur's créneau.
@@ -646,7 +647,7 @@ public class DemandeEchangeService {
             verrouillage.setAnimateurId(verrou.animateurId());
             verrouillage.setCreneauId(verrou.creneauId());
             verrouillage.setRaison("Échange validé (demande " + demande.getId() + ")");
-            referenceDataService.createVerrouillage(verrouillage);
+            referenceDataService.createVerrouillage(connection, verrouillage);
         }
     }
 

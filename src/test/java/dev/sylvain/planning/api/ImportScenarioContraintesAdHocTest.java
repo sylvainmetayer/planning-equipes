@@ -196,6 +196,25 @@ class ImportScenarioContraintesAdHocTest {
         assertThat(contraintesAdHoc()).isEmpty();
     }
 
+    /** The parameters are the first section written: a refusal coming after them used to leave them behind. */
+    @Test
+    void theParametersOfARefusedScenarioAreNotWrittenEither() {
+        int avant = dureeHebdomadaireMax();
+        importer(CONTRADICTOIRE + "\nparametresLegaux:\n  dureeHebdomadaireMaxMinutes: " + (avant - 60) + "\n", 400);
+
+        assertThat(dureeHebdomadaireMax()).isEqualTo(avant);
+    }
+
+    private int dureeHebdomadaireMax() {
+        return given().header(HEADER, edition)
+                .when()
+                .get("/api/parametres/legal")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("dureeHebdomadaireMaxMinutes");
+    }
+
     @Test
     void aSectionLessScenarioCarriesNoExceptionOver() {
         // The source edition holds two exceptions; the file names none and

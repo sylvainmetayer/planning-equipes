@@ -624,6 +624,12 @@ public class ReferenceDataService implements ReferenceData {
         return verrouillages.create(verrouillage);
     }
 
+    /** {@link #createVerrouillage(VerrouillagePlanning)} inside the transaction of the gesture it comes with. */
+    public VerrouillagePlanning createVerrouillage(Connection connection, VerrouillagePlanning verrouillage)
+            throws SQLException {
+        return verrouillages.create(connection, verrouillage);
+    }
+
     public void deleteVerrouillage(String id) {
         verrouillages.delete(id);
     }

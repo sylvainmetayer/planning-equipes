@@ -44,7 +44,7 @@ export class ConformiteRapport {
     params: () => this.editionId(),
     loader: ({ params }) => this.api.rapport(params),
   });
-  protected readonly report = retainedValue(this.rapport);
+  protected readonly report = retainedValue(this.rapport, this.editionId);
   /** A 409 is the server saying nothing was ever published: news, not a failure. */
   protected readonly nonPublie = computed(() => {
     const error = this.rapport.error();

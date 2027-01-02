@@ -10,10 +10,12 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.startsWith;
 
 import dev.sylvain.planning.domain.Animateur;
+import dev.sylvain.planning.domain.ConsigneEdition;
 import dev.sylvain.planning.domain.Creneau;
 import dev.sylvain.planning.domain.PlanningEvenement;
 import dev.sylvain.planning.domain.PosteAffectation;
 import dev.sylvain.planning.domain.Stand;
+import dev.sylvain.planning.service.consigne.ConsigneRepository;
 import dev.sylvain.planning.service.referentiel.ReferenceDataService;
 import dev.sylvain.planning.service.solve.PlanningPersistenceService;
 import io.quarkus.test.junit.QuarkusTest;
@@ -30,6 +32,9 @@ import org.junit.jupiter.api.Test;
  */
 @QuarkusTest
 class CreneauResourceTest {
+
+    @Inject
+    ConsigneRepository consignes;
 
     @Inject
     ReferenceDataService referenceData;
@@ -410,6 +415,40 @@ class CreneauResourceTest {
                     .delete("/api/creneaux/" + id)
                     .then()
                     .statusCode(204);
+        }
+    }
+
+    /** The créneaux a consigne added belong to it: replacing the grid would drop them under its openings. */
+    @Test
+    void aGridUnderAConsigneIsNotReplaced() {
+        String standId = standOuvertSur("DERIV-C", "{\"heureDebut\":\"10:00:00\"}");
+        LocalDate jour = LocalDate.of(2032, 5, 3);
+        int avant = countCreneaux();
+        consignes.save(new ConsigneEdition(
+                jour,
+                LocalTime.of(12, 0),
+                LocalTime.of(16, 0),
+                "Arrêté préfectoral",
+                null,
+                List.of(),
+                List.of(),
+                List.of(),
+                null,
+                null,
+                null));
+        try {
+            given().header("X-Edition-Id", "E1")
+                    .contentType("application/json")
+                    .body(generation("derivation", DERIVATION.replace("\"remplacer\":false", "\"remplacer\":true")))
+                    .when()
+                    .post("/api/generateur-creneaux/application")
+                    .then()
+                    .statusCode(400)
+                    .body("message", containsString("2032-05-03"));
+            assertThat(countCreneaux()).isEqualTo(avant);
+        } finally {
+            consignes.delete(jour);
+            referenceData.deleteStand(standId);
         }
     }
 

@@ -203,6 +203,9 @@ class RefusedWhileSolvingStructuralTest {
                     "ReferenceDataService#createVerrouillage(VerrouillagePlanning)",
                     "VerrouillageService#create(VerrouillagePlanning)"),
             Map.entry(
+                    "ReferenceDataService#createVerrouillage(Connection,VerrouillagePlanning)",
+                    "VerrouillageService#create(Connection,VerrouillagePlanning)"),
+            Map.entry(
                     "ReferenceDataService#writeVerrouillage(VerrouillagePlanning)",
                     "ReferenceDataService#createVerrouillage(VerrouillagePlanning)"),
             Map.entry("ReferenceDataService#deleteVerrouillage(String)", "VerrouillageService#delete(String)"),
@@ -272,6 +275,7 @@ class RefusedWhileSolvingStructuralTest {
             Map.entry("ContrainteAdHocService#create(ContrainteAdHoc)", NOT_LANDED),
             Map.entry("ContrainteAdHocService#delete(String)", NOT_LANDED),
             Map.entry("VerrouillageService#create(VerrouillagePlanning)", NOT_LANDED),
+            Map.entry("VerrouillageService#create(Connection,VerrouillagePlanning)", NOT_LANDED),
             Map.entry("VerrouillageService#delete(String)", NOT_LANDED),
             Map.entry(
                     "ValidationJourneeService#withdrawAfterSolve(Collection,Collection,boolean)",
@@ -337,6 +341,16 @@ class RefusedWhileSolvingStructuralTest {
             Map.entry(
                     "DemandeEchangeService#markAsCommunicated(Collection,Instant)",
                     "a publication's bookkeeping, read by no solve"),
+            Map.entry(
+                    "DeclarationDisponibiliteService#submit(String,NouvelleDeclaration)",
+                    "a declaration is stored, the fiche untouched: only apply() writes it, and is refused"),
+            Map.entry("DeclarationDisponibiliteService#refuse(String,String)", "same"),
+            Map.entry(
+                    "DeclarationDisponibiliteService#configure(boolean,LocalDate,LocalDate,Boolean,boolean)",
+                    "the collection's window is read by no solve"),
+            Map.entry("DeclarationDisponibiliteService#configure(FenetreCollecte,boolean)", "same"),
+            Map.entry("DeclarationDisponibiliteService#invite()", "sends the links, writes nothing of the plan"),
+            Map.entry("DeclarationDisponibiliteService#sendLinks(InvitationRecipients)", "same"),
             Map.entry(
                     "TeammateRequestService#request(String,List)",
                     "a pending request writes no exception: only its validation does"),

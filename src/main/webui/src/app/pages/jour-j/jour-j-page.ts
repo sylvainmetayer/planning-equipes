@@ -383,23 +383,41 @@ export class JourJPage implements OnInit {
     // The card lists the stands itself: arriving here by an address must not depend on another page.
     void this.referenceData.reload(['stands', 'typologies', 'creneaux']);
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      this.jourDemande.set(params.get('date'));
+      const jour = params.get('date');
+      if (jour !== this.jourDemande()) {
+        // The writes go to the day asked for: another day's people must not stay under them.
+        this.etat.set(null);
+        this.fermerAbsence();
+      }
+      this.jourDemande.set(jour);
       void this.recharger();
     });
   }
 
+  /** Number of the last reading started: an older one answering late is dropped. */
+  private lecture = 0;
+
   protected async recharger(): Promise<void> {
+    const lecture = ++this.lecture;
     this.chargement.set(true);
     this.erreur.set('');
     try {
-      this.etat.set(await this.jourJ.etat(this.jourDemande() ?? undefined));
+      const etat = await this.jourJ.etat(this.jourDemande() ?? undefined);
+      if (lecture !== this.lecture) {
+        return;
+      }
+      this.etat.set(etat);
       const fermetures = await this.jourJ.fermetures();
       this.fermetures.set(fermetures.closures);
       this.liberes.set(fermetures.freed);
     } catch (error) {
-      this.erreur.set(messageDe(error));
+      if (lecture === this.lecture) {
+        this.erreur.set(messageDe(error));
+      }
     } finally {
-      this.chargement.set(false);
+      if (lecture === this.lecture) {
+        this.chargement.set(false);
+      }
     }
   }
 

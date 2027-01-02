@@ -118,7 +118,8 @@ public final class GrilleDepuisFenetres {
                 continue;
             }
             for (PlageStand ouverture : stand.getOuverturesEffectives()) {
-                if (date.equals(ouverture.getDate()) && ouverture.hasValidRange()) {
+                // A consigne owns the créneaux of its openings and removes them with it: none is derived here.
+                if (date.equals(ouverture.getDate()) && ouverture.hasValidRange() && !ouverture.isConsigne()) {
                     int debut = ouverture.getHeureDebut().toSecondOfDay() / 60;
                     int fin = windowEnd(ouverture, debut, fermeture);
                     fenetres.add(new int[] {debut, fin});

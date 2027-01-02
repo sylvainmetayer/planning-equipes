@@ -10,6 +10,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
 import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -73,10 +74,27 @@ class AdminLoginLimiterProxyCidrTest {
         assertThat(cookie).isNotBlank();
     }
 
+    /** A proxy may add a header line of its own: the client's forged one, which comes first, decides nothing. */
+    @Test
+    void aSecondHeaderLineIsReadToo() {
+        String address = "203.0.113.44";
+        login("198.51.100.1", address, "mauvais").then().statusCode(anyOf(is(401), is(302)));
+        login("198.51.100.2", address, "mauvais").then().statusCode(anyOf(is(401), is(302)));
+
+        login("198.51.100.3", address, MOT_DE_PASSE_DEV).then().statusCode(429);
+    }
+
     private static Response login(String address, String password) {
-        return given().header("X-Edition-Id", "E1")
+        return post(given().header("X-Forwarded-For", address), password);
+    }
+
+    private static Response login(String forged, String address, String password) {
+        return post(given().header("X-Forwarded-For", forged).header("X-Forwarded-For", address), password);
+    }
+
+    private static Response post(RequestSpecification request, String password) {
+        return request.header("X-Edition-Id", "E1")
                 .contentType("application/x-www-form-urlencoded")
-                .header("X-Forwarded-For", address)
                 .formParam("j_username", "admin")
                 .formParam("j_password", password)
                 .redirects()
